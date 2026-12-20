@@ -937,7 +937,7 @@ class EventCog(commands.Cog):
                 for child in self.children:
                     child.disabled = True
                 try:
-                    await self.message.edit(content="⌛ This index session has expired. Use `!index` again.", view=self)
+                    await self.message.edit(content="⌛ This index session has expired. Use `?index` again.", view=self)
                 except:
                     pass
 
