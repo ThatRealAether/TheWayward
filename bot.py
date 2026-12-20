@@ -195,18 +195,6 @@ class EventCog(commands.Cog):
                     "- **!allevents [@user]** - Lists every event registered under a user\n"
                     "- **!geninfo** - lists the group and host links for hosting plus some legacy content."
                 )),
-                ("Achievement Commands", (
-                    "# __Achievement Commands__\n"
-                    "- **!achievements** - Displays the achievements that you have unlocked, and then everything that you do not have unlocked.\n"
-                    "- **!badges** - Displays the badges that you have unlocked, and then gives you a menu to select which badge you want displayed.\n\n"
-                    "## **REQUIRES ADMIN PERMISSIONS TO USE**\n"
-                    "- **!giveachievement [@user] [achievementname]** - Gives the selected user the named achievement\n"
-                    "  - `Example: !giveachievement @User ontarget`\n"
-                    "- **!removeachievement [@user] [achievementname]** - Removes an achievevment from the selected user\n"
-                    "  - `Example: !removeachievement @User schizophrenic`\n"
-                    "- **!debugachievements** - Lists all fields of each badge.\n"
-                    "- **!achievementstats** - Counts everything in each category, then gives a total."
-                )),
                 ("Dev Commands", (
                     "**REQUIRES HOST PERMISSIONS TO USE**\n"
                     "- **!eventreg** - Log an event\n"
@@ -1059,7 +1047,7 @@ class DiscordBot(commands.Bot):
         intents = discord.Intents.default()
         intents.message_content = True
         intents.members = True
-        super().__init__(command_prefix="!", intents=intents, help_command=None)
+        super().__init__(command_prefix="?", intents=intents, help_command=None)
         self.logger = logging.getLogger(__name__)
         self.pool = pool
 
