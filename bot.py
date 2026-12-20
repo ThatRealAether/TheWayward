@@ -29,19 +29,17 @@ def keep_alive():
 GAME_DATA = {
     "Horror": {
         "pizzeria survival": "## __Pizzeria Survival__\n"
-                "Pizzeria Survival revolves around you surviving against a plethora of different monsters roaming around a pizzeria. Different monsters do different things so make sure to pay attention when they are explained. (This is the original unchanged version)",
+                "Pizzeria Survival revolves around you surviving against a plethora of different monsters roaming around a pizzeria. Different monsters do different things so make sure to pay attention when they are explained. This is THE gamemode that started it all 3 years ago.",
         "hide and seek": "## __Hide and Seek__\n"
-                "In hide and seek you start off hiding, after a certain amount of time everyone that was left alive by not getting found will then seek the monster. After a certain amount of time, if the monster is not found by anybody, it gets faster and stronger. This process repeats around three times.",
+                "You and your peers will be trapped within a facility, a monster will roam the area, similar to pizzeria survival, the catch is that if you are found, you are dead with no chase. This gamemode prioritizes hiding rather than running.",
         "ghost hunting": "## __Ghost Hunting__\n"
                 "You are trapped in a facility with your peers, it does not matter if they die, all that matters is that *you* survive. Your goal is to capture as much paranormal activity as possible on your body \"camera\". This can range from a tray floating, random sounds, or the ghost itself, though it is recommended that you avoid seeing the ghost, those that do usually never live to tell the tale.",
         "liminality": "## __Liminality__\n"
                 "You and everyone else present is thrown into a liminal space with a monster lurking around the premises, try to stay quiet and low to the ground, other instructions are given by the bot that roams those halls.",
         "night forest": "## __Night Forest__\n"
                 "You and a bunch of your peers decided to go wandering into a remote forest. There is an eldritch monster waiting for you in those woods. Stay alive as long as you can and pray it doesn't find you.",
-        "nightwatch": "## __Nightwatch__\n"
+        "invaders": "## __Invaders__\n"
                 "No descriptor is provided, you must make it to nightwatch yourself to find out.",
-        "funhouse": "## __Funhouse__\n"
-                "No descriptor is provided, you must make it to funhouse yourself to find out.",
     },
     "Free For All": {
         "troll on the bridge": "## __Troll on the Bridge__\n"
