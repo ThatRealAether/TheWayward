@@ -214,20 +214,16 @@ class MilestonesCog(commands.Cog):
         )
 
         if not is_strictly_ordered:
-            top_slot = bot_member.top_role.position - 1
-            start_pos = max(1, top_slot - len(roles_bottom_to_top) + 1)
-
-            positions_payload = {
-                role: start_pos + idx
-                for idx, role in enumerate(roles_bottom_to_top)
-            }
             try:
-                await guild.edit_role_positions(
-                    positions=positions_payload,
-                    reason="Auto-reordered milestone roles (Rank #1 highest)"
-                )
-            except discord.Forbidden:
-                pass
+                for idx, role in enumerate(roles_bottom_to_top):
+                    desired_pos = 1 + idx
+                    if role.position != desired_pos:
+                        await role.edit(
+                            position=desired_pos,
+                            reason="Auto-reordered milestone roles (Rank #1 highest)"
+                        )
+            except discord.HTTPException as e:
+                print(f"Could not reorder milestone roles: {e}")
 
     @commands.Cog.listener()
     async def on_ready(self):
