@@ -9,7 +9,7 @@ MILESTONES = {
     "familiarfaces": {
         "id": 1,
         "name": "Familiar Faces",
-        "description": "Awarded for consistently attending events and being a regular, glad to have you.",
+        "description": "Awarded for consistently attending events, glad to have you.",
         "color": 0x52E5AD,
     },
     "experiencednightguard": {
@@ -31,7 +31,6 @@ MILESTONES = {
         "color": 0x4C05D1,
     },
 }
-
 
 async def db_fetchrow(pool, query, *args):
     for attempt in range(2):
@@ -75,8 +74,7 @@ class MilestonesShowcaseView(ui.View):
 
         self.ordered_items = sorted(
             MILESTONES.items(),
-            key=lambda item: item[1]["id"],
-            reverse=True
+            key=lambda item: item[1]["id"]
         )
 
         self.earned_count = len(self.unlocked_set)
@@ -117,7 +115,7 @@ class MilestonesShowcaseView(ui.View):
 
             if is_unlocked:
                 blocks.append(
-                    f"👑 **〔 {info['name'].upper()} 〕** — `CONQUERED`\n"
+                    f"👑 **〔 {info['name'].upper()} 〕** — `COMPLETED`\n"
                     f"┃ *{info['description']}*\n"
                     f"┗ Rank `#{info['id']}` • Role Color `{hex_str}`"
                 )
@@ -136,7 +134,7 @@ class MilestonesShowcaseView(ui.View):
         )
 
         embed = discord.Embed(
-            title=f"⚜️ HALL OF MILESTONES — {self.target.display_name.upper()}",
+            title=f"HALL OF MILESTONES — {self.target.display_name.upper()}",
             description=header + "\n\n".join(blocks),
             color=self.embed_color
         )
@@ -171,13 +169,13 @@ class MilestonesCog(commands.Cog):
         self.pool = pool
 
     async def sync_milestone_roles(self, guild: discord.Guild):
-        """Ensure all milestone roles exist, have the right color, and match ID order."""
+        """Ensure all milestone roles exist, have the right color, and put Rank #1 highest."""
         bot_member = guild.me
         if not bot_member or not bot_member.guild_permissions.manage_roles:
             return
 
-        ordered_milestones = sorted(MILESTONES.values(), key=lambda m: m["id"])
-        roles_in_order: list[discord.Role] = []
+        ordered_milestones = sorted(MILESTONES.values(), key=lambda m: m["id"], reverse=True)
+        roles_bottom_to_top: list[discord.Role] = []
 
         for info in ordered_milestones:
             role_name = info["name"]
@@ -200,25 +198,25 @@ class MilestonesCog(commands.Cog):
                     pass
 
             if role and role < bot_member.top_role:
-                roles_in_order.append(role)
+                roles_bottom_to_top.append(role)
 
-        if len(roles_in_order) < 2:
+        if len(roles_bottom_to_top) < 2:
             return
 
-        current_positions = [r.position for r in roles_in_order]
+        current_positions = [r.position for r in roles_bottom_to_top]
         if current_positions != sorted(current_positions):
             max_allowed = bot_member.top_role.position - 1
-            base_pos = min(min(current_positions), max_allowed - len(roles_in_order) + 1)
+            base_pos = min(min(current_positions), max_allowed - len(roles_bottom_to_top) + 1)
             base_pos = max(1, base_pos)
 
             positions_payload = {
                 role: base_pos + idx
-                for idx, role in enumerate(roles_in_order)
+                for idx, role in enumerate(roles_bottom_to_top)
             }
             try:
                 await guild.edit_role_positions(
                     positions=positions_payload,
-                    reason="Auto-reordered milestone roles based on milestone IDs"
+                    reason="Auto-reordered milestone roles (Rank #1 highest)"
                 )
             except discord.Forbidden:
                 pass
@@ -260,7 +258,7 @@ class MilestonesCog(commands.Cog):
         color_file = discord.File(buffer, filename="milestone_color.png")
 
         embed = discord.Embed(
-            title=f"⚜️ {info['name'].upper()}",
+            title=f"{info['name'].upper()}",
             description=(
                 f"**Prestige Rank:** `#{info['id']}`\n"
                 f"**Role Color:** `#{hex_int:06X}`\n\n"
@@ -314,7 +312,7 @@ class MilestonesCog(commands.Cog):
                 note = "\n⚠️ Move the bot's role higher in **Server Settings → Roles** to assign milestone roles."
 
         embed = discord.Embed(
-            title="⚜️ MILESTONE BESTOWED",
+            title="MILESTONE ACHIEVED",
             description=(
                 f"**{player.mention}** has conquered **〔 {info['name'].upper()} 〕**!\n"
                 f"*{info['description']}*{note}"
