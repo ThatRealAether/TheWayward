@@ -187,43 +187,43 @@ class EventCog(commands.Cog):
             self.pages = [
                 ("Bot Commands", (
                     "# __Bot Commands__\n"
-                    "- **!stats** - Displays the stats of all users\n"
-                    "- **!stats [@user]** - Displays the stats of a specific user\n"
-                    "- **!index** — Show list of game modes (reply with name to see description)\n"
-                    "- **!search [game name]** — Show winners of a specific game mode\n"
-                    "- **!variety [@user]** - Displays the amount of event wins they have, and their most commonly won events\n"
-                    "- **!allevents [@user]** - Lists every event registered under a user\n"
-                    "- **!geninfo** - lists the group and host links for hosting plus some legacy content."
+                    "- **?stats** - Displays the stats of all users\n"
+                    "- **?stats [@user]** - Displays the stats of a specific user\n"
+                    "- **?index** — Show list of game modes (reply with name to see description)\n"
+                    "- **?search [game name]** — Show winners of a specific game mode\n"
+                    "- **?variety [@user]** - Displays the amount of event wins they have, and their most commonly won events\n"
+                    "- **?allevents [@user]** - Lists every event registered under a user\n"
+                    "- **?geninfo** - lists the group and host links for hosting plus some legacy content."
                 )),
                 ("Dev Commands", (
                     "**REQUIRES HOST PERMISSIONS TO USE**\n"
-                    "- **!eventreg** - Log an event\n"
-                    "  - `Example: !eventreg @User Cooking false 7/25`\n"
-                    "  - `BR Example: !eventreg @User Cooking true 1st 8/17`\n"
-                    "- **!bulkreg** - Same format as !eventreg minus br logic\n"
-                    "  - `Example: !eventreg @User1 @User2.. Cooking 7/25`\n"
-                    "- **!editreg** - Edit an entry for an event of a given user\n"
-                    "  - `Example: !editreg @User Cooking 5/6 => Cooking 5/6/2024`\n"
-                    "- **!removereg** - Remove a specific entry rather than the most recent\n"
-                    "  - `Example: !regremove \"Cooking\" \"8/20/2025\" @User`\n"
-                    "- **!clearall [@user]** - Clear all stats for a user\n"
-                    "- **!clearrec [@user]** - Clear most recent stat for a user\n"
-                    "- **!clone [@user1] [@user2]** - Clone event registries from one user to another\n"
-                    "- **!recalc [@user]** - Recalculates the amount of wins a given user has\n"
-                    "- **!checkplacements [@user]** - Displays the raw data array for BR placments for a given user. Used for debugging purposes"
+                    "- **?eventreg** - Log an event\n"
+                    "  - `Example: ?eventreg @User Cooking false 7/25`\n"
+                    "  - `BR Example: ?eventreg @User Cooking true 1st 8/17`\n"
+                    "- **?bulkreg** - Same format as ?eventreg minus br logic\n"
+                    "  - `Example: ?eventreg @User1 @User2.. Cooking 7/25`\n"
+                    "- **?editreg** - Edit an entry for an event of a given user\n"
+                    "  - `Example: ?editreg @User Cooking 5/6 => Cooking 5/6/2024`\n"
+                    "- **?removereg** - Remove a specific entry rather than the most recent\n"
+                    "  - `Example: ?regremove \"Cooking\" \"8/20/2025\" @User`\n"
+                    "- **?clearall [@user]** - Clear all stats for a user\n"
+                    "- **?clearrec [@user]** - Clear most recent stat for a user\n"
+                    "- **?clone [@user1] [@user2]** - Clone event registries from one user to another\n"
+                    "- **?recalc [@user]** - Recalculates the amount of wins a given user has\n"
+                    "- **?checkplacements [@user]** - Displays the raw data array for BR placments for a given user. Used for debugging purposes"
                 )),
                 ("Secret Commands", (
                     "# __Secret Commands__\n"
-                    "**!vivziepop**\n"
-                    "**!ibrokearule**\n"
-                    "**!killaether**\n"
-                    "**!omegaflowey**\n"
-                    "**!imstrong**\n"
-                    "**!rannum**\n"
-                    "**!superman** - you will die. do not use this.\n"
-                    "**!theycallme**\n"
-                    "**!evilfuckingbabies**\n"
-                    "**!itstime**"
+                    "**?vivziepop**\n"
+                    "**?ibrokearule**\n"
+                    "**?killaether**\n"
+                    "**?omegaflowey**\n"
+                    "**?imstrong**\n"
+                    "**?rannum**\n"
+                    "**?superman** - you will die. do not use this.\n"
+                    "**?theycallme**\n"
+                    "**?evilfuckingbabies**\n"
+                    "**?itstime**"
                 ))
             ]
             self.update_buttons()
@@ -845,7 +845,7 @@ class EventCog(commands.Cog):
             await ctx.send(f"Registered **{event_name}** for Casper the Ghost on {date}. SPECIFY USERS DUMBASS :sob:")
             return
         if len(players) == 1:
-            await ctx.send("Please use !eventreg for single wins.")
+            await ctx.send("Please use ?eventreg for single wins.")
             return
 
         event_entry = f"{event_name} (Date: {date})"
@@ -1068,11 +1068,11 @@ class DiscordBot(commands.Bot):
 
     async def on_command_error(self, ctx, error):
         if isinstance(error, commands.CommandNotFound):
-            await ctx.send(f"What in the world is {ctx.invoked_with}. Maybe read !list sometime")
+            await ctx.send(f"I'm sorry, but {ctx.invoked_with} is not a real command. Please read ?list or use the slash commands.")
         elif isinstance(error, commands.MissingRequiredArgument):
-            await ctx.send(f"❌ Missing argument {error.param.name}. Use !list to see what {ctx.command} can do.")
+            await ctx.send(f"❌ Missing argument {error.param.name}. Use ?list to see what {ctx.command} can do.")
         elif isinstance(error, commands.BadArgument):
-            await ctx.send(f"❌ Invalid argument. Use !list to see what {ctx.command} accepts.")
+            await ctx.send(f"❌ Invalid argument. Use ?list to see what {ctx.command} accepts.")
         elif isinstance(error, commands.CommandOnCooldown):
             await ctx.send(f"❌ Command cooldown: try again in {error.retry_after:.1f}s.")
         else:
