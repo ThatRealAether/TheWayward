@@ -10,7 +10,7 @@ MILESTONES = {
         "id": 4,
         "name": "Familiar Faces",
         "description": "Awarded for consistently attending events, glad to have you.",
-        "color": 0x52E5AD,
+        "color": 0x8363D2,
     },
     "experiencednightguard": {
         "id": 3,
