@@ -1,5 +1,5 @@
-repo for a server called The Zenith
+repo for a server called Mist of the Rapture
 
-Server Link: discord.gg/WtR9gjR5ZB
+Server Link: [not available yet]
 
 woah
