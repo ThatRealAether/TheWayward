@@ -17,9 +17,6 @@ class Secret(commands.Cog):
             "**!omegaflowey**\n"
             "**!imstrong**\n"
             "**!rannum**\n"
-            "**!theycallme**\n"
-            "**!evilfuckingbabies**\n"
-            "**!itstime**\n"
             "**!ike**"
         )
         await ctx.send(commands_list)
@@ -65,14 +62,6 @@ class Secret(commands.Cog):
         await ctx.send("https://klipy.com/gifs/fire-emblem-engage-smash-bros-1")
 
     @commands.command()
-    async def evilfuckingbabies(self, ctx):
-        await ctx.send(file=discord.File("BABIES.mp4"))
-
-    @commands.command()
-    async def itstime(self, ctx):
-        await ctx.send(file=discord.File("hollyjolly.mp4"))
-
-    @commands.command()
     async def omegaflowey(self, ctx):
         image_url = "https://i.imgur.com/xzIaiDz.png"
         await ctx.send(image_url)
@@ -80,11 +69,6 @@ class Secret(commands.Cog):
     @commands.command()
     async def imstrong(self, ctx):
         gif_url = "https://tenor.com/view/goku-prowler-goku-goku-mad-goku-dbs-dbs-gif-11120329515669448575"
-        await ctx.send(gif_url)
-
-    @commands.command()
-    async def theycallme(self, ctx):
-        gif_url = "https://klipy.com/gifs/lord-verity-8"
         await ctx.send(gif_url)
 
     @commands.command()
