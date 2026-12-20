@@ -7,25 +7,25 @@ from PIL import Image
 
 MILESTONES = {
     "familiarfaces": {
-        "id": 1,
+        "id": 4,
         "name": "Familiar Faces",
         "description": "Awarded for consistently attending events, glad to have you.",
         "color": 0x52E5AD,
     },
     "experiencednightguard": {
-        "id": 2,
+        "id": 3,
         "name": "Experienced Nightguard",
         "description": "Awarded for consistently placing well in events.",
         "color": 0x52E5AD,
     },
     "cryingchild": {
-        "id": 3,
+        "id": 2,
         "name": "Crying Child",
         "description": "Awarded for beating \"Invaders\".",
         "color": 0x154DC7,
     },
     "flawlessnightguard": {
-        "id": 4,
+        "id": 1,
         "name": "Flawless Nightguard",
         "description": "Awarded for surviving and completing Hard Mode.",
         "color": 0x4C05D1,
