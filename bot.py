@@ -183,6 +183,8 @@ class EventCog(commands.Cog):
                     "- **?search [game name]** — Show winners of a specific game mode\n"
                     "- **?variety [@user]** - Displays the amount of event wins they have, and their most commonly won events\n"
                     "- **?allevents [@user]** - Lists every event registered under a user\n"
+                    "- **?milestones [@user]** - Lists all of the milestones, and the ones that user has achieved, can be used without pinging someone to see your own\n"
+                    "- **?milestoneinfo [milestone id]** - View the info of a milestone\n"
                     "- **?geninfo** - lists the group and host links for hosting plus some legacy content."
                 )),
                 ("Dev Commands", (
@@ -211,9 +213,6 @@ class EventCog(commands.Cog):
                     "**?imstrong**\n"
                     "**?rannum**\n"
                     "**?superman** - you will die. do not use this.\n"
-                    "**?theycallme**\n"
-                    "**?evilfuckingbabies**\n"
-                    "**?itstime**"
                 ))
             ]
             self.update_buttons()
