@@ -39,55 +39,47 @@ GAME_DATA = {
         "night forest": "## __Night Forest__\n"
                 "You and a bunch of your peers decided to go wandering into a remote forest. There is an eldritch monster waiting for you in those woods. Stay alive as long as you can and pray it doesn't find you.",
         "invaders": "## __Invaders__\n"
-                "No descriptor is provided, you must make it to nightwatch yourself to find out.",
+                "You are brought to a very small room with a closet and two doors in front of you, including a bed behind you. A monster will constantly try to get in through all four areas, use your flashlight or the doors to scare it away. More is explained during the game.",
     },
     "Free For All": {
         "troll on the bridge": "## __Troll on the Bridge__\n"
                 "You and your peers are at the start of a bridge trying to cross it to get into a facility. But, something named *Helper Bot* is blocking your path, one by one you must go up and convince him to pass, succeed, and you make it through, fail, and you are killed. **DO NOT USE WINS AS AN ARGUEMENT TO GET INSIDE, THINK OF IT AS GETTING INTO CHARACTER**.",
         "property listing": "## __Property Listing__\n"
-                "The opposite of questionnaire, you will be given a prompt and then you and your peers must come up with descriptors for said prompt. The more niche it is, the more points you get. But if you have to *really* stretch it to make it work, you get less points. capping out at 20. The person with the least points at the end of each round dies.",
-        "city rushdown": "## __City Rushdown (Currently not in play)__\n"
+                "The opposite of guessing game, you will be given a prompt and then you and your peers must come up with descriptors for said prompt. The more niche it is, the more points you get. But if you have to *really* stretch it to make it work, you get less points. capping out at 20. The person with the least points at the end of each round dies.",
+        "city rushdown": "## __City Rushdown__\n"
                 "The game takes place in a huge and booming city, except you are stuck on a platform. Your goal is to not die from electrocution, if the purple electricity happens to get passed to you, pass it to others by colliding with their bounding box.",
         "hook chasers": "## __Hook Chasers__\n"
                 "Hook Chasers is all about aerial tag, everyone except one random person every round. The tagger's goal is to tag everyone, the runner's goal is to run away, the time for each round ranges from 8-15 minutes depending on player count. The tagger gets points for tagging people, runners get points for time alive, the person with the least amount of points every round dies.",
         "karts": "## __Karts__\n"
                 "You and your peers are placed onto a racetrack, your goal is to not be in one of the last 2 positions when you finish, if you are, you get eliminated from the event. Each track has its own obstacles that you need to avoid ranging from icy floors, to giant pinballs in the sky.",
-        "art contest": "## __Art Contest__\n"
-                "You are given a prompt, you and everyone else must draw something according to the prompt. They will all be ranked with considering the following, visual quality (less so), story, and how well your drawing follows the prompt.",
         "art gallery": "## __Art Gallery__\n"
                 "You and everyone else present must draw whatever you want! (following rules ofc). There are no stakes when this game is being played, as it is usually the entire event itself. Your art will be presented to the host and it will be ranked as the following (placement/total). Multiple factors are taken into account, like presentation, story, and visuals. Have fun and relax!",
-        "build battle": "## __Build Battle__\n"
-                "Your goal is to build a base during the day, then during the night you will be attacked by monsters, you must fight them off so your base does not get destroyed. This will cycle until the fourth morning so you can repair damages. The ones with the most destroyed bases on the morning of day 4 are eliminated. If your base is completely destroyed before the final day, you are killed prematurely before day 4. On the third night, there is a massive monster that shows up.",
         "cupcake chase": "## __Cupcake Chase__\n"
                 "Your goal is to chase down a cupcake that taunts you while you do so, the person that catches it gains points, this is repeated multiple times. The one with the lowest amount of points dies.",
+        "blackout": "## __Blackout__\n"
+                "You and everyone else are put in one avatar. One person will be randomly selected to kill someone, either with everyone knowing, or not. At random a \"whiteout\" or \"blackout\" round will be chosen, whiteout is where the shooting is public, blackout is the opposite."
     },
     "Team Based": {
-        # "locate the spy": "## __Locate the Spy__\n"
-        #        "You and your peers are thrown into an abandoned facility with a catch, some of you are spies, or worse. Use the role you are assigned to either survive on your own, help everyone, or sabotage those around you. But make sure to leave in time before the core reactor explodes. If a spy is let on at the end, everyone loses and the spies win. Though, there may be others with different plans in mind.",
-        "cooking": "## __Cooking__\n"
-                "Your goal is to survive as many rounds as possible; you will work with your fellow chefs to make it through said rounds. But it won't be so easy, there are monsters outside trying to stop your progress. They range from customers to the health inspector. Try to keep the floors clean and have good teamwork, you may be docked points for doing otherwise. You have 2 lives before its over.",
+        "locate the spy": "## __Locate the Spy__\n"
+               "You and your peers are thrown into an abandoned facility with a catch, some of you are spies, or worse. Use the role you are assigned to either survive on your own, help everyone, or sabotage those around you. But make sure to leave in time before the core reactor explodes. If a spy is let on at the end, everyone loses and the spies win. Though, there may be others with different plans in mind.",
         # "team attack": "## __Team Attack__\n"
         #        "Team Attack is an altered version of locate the spy but instead of there being spies you have to locate, you are split into teams. There are many exclusive roles to this mode, your goal is to beat the other team by taking all of them out, coordinate with your team and team leader to best use your abilities and plan on how to take out the other team.",
         "competitive cooking": "## __Competitive Cooking__\n"
                 "Your goal is to work with the team you have been assigned to out-cook the other team! The opposing team gets eliminated, doesn't matter about the team size, ranging from 2 all the way to 8, just come out on top.",
         "co-operative cooking": "## __Co-operative Cooking__\n"
-                "You are put on a team with everyone currently present at the event, your goal is to make the best meals possible while meeting a quota given by the round you are on. Every round you progress will give you a choice of 1 out of 4 modifiers, the more times a modifier is selected, the harder it becomes",
+                "Your goal is to survive as many rounds as possible; you will work with your fellow chefs to make it through said rounds. But it won't be so easy, there are monsters outside trying to stop your progress. They range from customers to the health inspector. Try to keep the floors clean and have good teamwork, you may be docked points for doing otherwise. You have 2 lives before its over.",
         "acting": "## __Acting__\n"
                 "You will be grouped into teams with other people, the teams range from sizes of 2 - 4. Your goal is to follow the prompt but to ALSO be entertaining! If you fail either the host will decide, or the audience will vote for you to move onto the next round or not.",
-        "questionnaire": "## __Questionnaire__\n"
+        "guessing game": "## __Guessing Game__\n"
                 "The host will think of a prompt, your goal is to guess what it is in 10-15 questions. The questions *have* to be yes or no questions, the host will not respond otherwise, and if you repeatedly mess up you die. Once the questions are used up, the host will call on someone random, they can discuss what they think with their peers but if you get it wrong, you die.",
     },
     "Prebuilts": {
-        "find luigi": "## __Find Luigi__\n"
-            "Your goal is to find luigi like the mario kart ds minigame. That's it.",
         "spy check": "## __Spy Check__\n"
                 "A group of 6 at a time is brought up to a stand where everyone has to answer questions, the spy does not get to know the question. After a certain amount of rounds if the spy is not found then the spy wins. If the spy is found, the spy dies, if the spy is not found, they get to sit out, and a random innocent dies.",
         "xcross": "## __Xcross__\n"
                 "You and everyone else present will take part in a gamemode where you fling discs at each other to try and eliminate them, the more people you get, the more points you have.",
-        "zoombox": "## __Zoombox__\n"
-                "You and everyone present are given a clicker, then an image will appear on screen that is very zoomed in, the faster you guess correctly, the more points you earn. The ones with the least points at the end, die.",
-        "crates": "## __Crates__\n"
-                "You and everyone present are put on a double layered bed of crates, every crate you walk on crumbles from beneath you, try to stay alive as long as you can.",
+        "watchguard": "## __Watchguard__\n"
+                "One person is selected as a seeker, everyone else becomes pawns trying to collect coins. As the rounds progress, the players with the least amount of coins will die. A monster will roam near the center pointing out other players that get near it. One person is selected to be the shooter, their goal is to just constantly shoot the pawns to make them lose all of their coins."
     }
 }
 
