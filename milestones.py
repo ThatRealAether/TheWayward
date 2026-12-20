@@ -174,6 +174,7 @@ class MilestonesCog(commands.Cog):
         if not bot_member or not bot_member.guild_permissions.manage_roles:
             return
 
+        # Sort descending by ID: lowest rank (e.g., #3) first -> highest rank (#1) last
         ordered_milestones = sorted(MILESTONES.values(), key=lambda m: m["id"], reverse=True)
         roles_bottom_to_top: list[discord.Role] = []
 
@@ -203,14 +204,21 @@ class MilestonesCog(commands.Cog):
         if len(roles_bottom_to_top) < 2:
             return
 
-        current_positions = [r.position for r in roles_bottom_to_top]
-        if current_positions != sorted(current_positions):
-            max_allowed = bot_member.top_role.position - 1
-            base_pos = min(min(current_positions), max_allowed - len(roles_bottom_to_top) + 1)
-            base_pos = max(1, base_pos)
+        roles_bottom_to_top = [
+            guild.get_role(r.id) for r in roles_bottom_to_top if guild.get_role(r.id)
+        ]
+
+        is_strictly_ordered = all(
+            roles_bottom_to_top[i].position < roles_bottom_to_top[i + 1].position
+            for i in range(len(roles_bottom_to_top) - 1)
+        )
+
+        if not is_strictly_ordered:
+            top_slot = bot_member.top_role.position - 1
+            start_pos = max(1, top_slot - len(roles_bottom_to_top) + 1)
 
             positions_payload = {
-                role: base_pos + idx
+                role: start_pos + idx
                 for idx, role in enumerate(roles_bottom_to_top)
             }
             try:
