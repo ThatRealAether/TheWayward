@@ -226,7 +226,7 @@ class EventCog(commands.Cog):
             embed = discord.Embed(
                 title=f"{title} (Page {self.page + 1}/{len(self.pages)})",
                 description=text,
-                color=discord.Color.(0x55C7F2)
+                color=discord.Color(0x55C7F2)
             )
             return embed
 
@@ -394,7 +394,7 @@ class EventCog(commands.Cog):
 
         embed = discord.Embed(
             title=f"📊 Variety Stats for {member.display_name}",
-            color=discord.Color.(0x55C7F2)
+            color=discord.Color(0x55C7F2)
         )
         embed.add_field(name="Total Unique Events", value=str(unique_events), inline=False)
 
@@ -639,7 +639,7 @@ class EventCog(commands.Cog):
         embed = discord.Embed(
             title=f"All Events for {player.display_name}",
             description=display_events,
-            color=discord.Color.(0x55C7F2)
+            color=discord.Color(0x55C7F2)
         )
         await ctx.send(embed=embed)
 
@@ -675,7 +675,7 @@ class EventCog(commands.Cog):
                     embed = discord.Embed(
                         title=f"🏆 Top Players by Wins (Page {self.page}/{max_page})",
                         description="",
-                        color=discord.Color.(0x55C7F2)
+                        color=discord.Color(0x55C7F2)
                     )
                     for idx, (uid, data) in enumerate(page_users, start=start + 1):
                         member = ctx.guild.get_member(int(uid))
@@ -737,7 +737,7 @@ class EventCog(commands.Cog):
 
             embed = discord.Embed(
                 title=f"📊 Stats for {player.display_name}",
-                color=discord.Color.(0x55C7F2)
+                color=discord.Color(0x55C7F2)
             )
             embed.add_field(name="Wins", value=str(data['wins']), inline=False)
             embed.add_field(name="Battle Royal Placements", value=placements, inline=False)
@@ -892,7 +892,7 @@ class EventCog(commands.Cog):
             embed = discord.Embed(
                 title=f"Mist of the Rapture Game Index: {cat}",
                 description="\n".join(f"• {name.title()}" for name in games.keys()),
-                color=discord.Color.(0x55C7F2)
+                color=discord.Color(0x55C7F2)
             )
             embed.set_footer(text=f"Page {page_index + 1}/{len(categories)}")
             return embed
@@ -989,7 +989,7 @@ class EventCog(commands.Cog):
                 embed = discord.Embed(
                     title=f"Search Results for '{game_name}' (Page {self.page}/{self.max_page})",
                     description="",
-                    color=discord.Color.(0x55C7F2)
+                    color=discord.Color(0x55C7F2)
                 )
                 for idx, (uid, ev_str, _) in enumerate(page_entries, start=start + 1):
                     if uid in self.user_cache:
