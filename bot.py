@@ -134,7 +134,7 @@ class GameModal(discord.ui.Modal, title="Look up a Game"):
         if found:
             category, desc = found
             embed = discord.Embed(
-                title=f"Zenith Game Index: {name.title()}",
+                title=f"Mist of the Rapture Game Index: {name.title()}",
                 description=desc,
                 color=discord.Color.dark_teal()
             )
@@ -324,8 +324,8 @@ class EventCog(commands.Cog):
             "# __General Info__\n"
             "[Host Profile](https://vrchat.com/home/user/usr_5672c95c-9cb8-44d2-8f6b-c254c9ff0032)\n"
             "-# This is the vrchat link for the host, friend them to join events.\n\n"
-            "[The Zenith](https://vrchat.com/home/group/grp_8b044c2f-ce0f-4749-9c0d-05e38918b03c)\n"
-            "-# This is the VRChat group for The Zenith, join the group so you are able to join the events.\n\n"
+            "[Mist of the Rapture](https://vrchat.com/home/group/grp_8b044c2f-ce0f-4749-9c0d-05e38918b03c)\n"
+            "-# This is the VRChat group for Mist of the Rapture, join the group so you are able to join the events.\n\n"
             "# __Legacy Info__\n"
             "[Full Establishment Survival Credits](https://docs.google.com/document/d/1KOF-V0HDE6PwnxB5CD_4hyK4OCy4nDYxvINBdF2GX1g/edit?usp=sharing)\n"
             "-# This is a google document listing all of the credits for Establishment Survival ranging from worlds, to music, to helpers\n\n"
@@ -880,7 +880,7 @@ class EventCog(commands.Cog):
             f"event: {removed_event or 'N/A'}, placement: {removed_placement or 'N/A'}."
         )
 
-    @commands.hybrid_command(description="See every single gamemode that exists under The Zenith")
+    @commands.hybrid_command(description="See every single gamemode that exists under Mist of the Rapture")
     async def index(self, ctx):
         
         categories = list(GAME_DATA.keys())
@@ -890,7 +890,7 @@ class EventCog(commands.Cog):
             cat = categories[page_index]
             games = GAME_DATA[cat]
             embed = discord.Embed(
-                title=f"Zenith Game Index: {cat}",
+                title=f"Mist of the Rapture Game Index: {cat}",
                 description="\n".join(f"• {name.title()}" for name in games.keys()),
                 color=discord.Color.dark_teal()
             )
