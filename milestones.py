@@ -6,33 +6,33 @@ import asyncpg
 from PIL import Image
 
 MILESTONES = {
-    "familiarfaces": {
+    "constantwanderer": {
         "id": 5,
-        "name": "Familiar Faces",
+        "name": "Constant Wanderer",
         "description": "Awarded for consistently attending events, glad to have you.",
         "color": 0x8363D2,
     },
-    "experiencednightguard": {
+    "experiencedsurvivor": {
         "id": 4,
-        "name": "Experienced Nightguard",
+        "name": "Experienced Survivor",
         "description": "Awarded for consistently placing well in events.",
         "color": 0x52E5AD,
     },
-    "f1champion": {
+    "tokyodriftlookalike": {
         "id": 3,
-        "name": "F1 Champion",
+        "name": "Tokyo Drift Lookalike",
         "description": "Awarded for placing 1st in a Race Royal.",
         "color": 0xFFFC9F,
     },
-    "cryingchild": {
+    "weepingeld": {
         "id": 2,
-        "name": "Crying Child",
-        "description": "Awarded for beating \"Invaders\".",
+        "name": "Weeping Eld",
+        "description": "Awarded for beating Invaders.",
         "color": 0x154DC7,
     },
-    "flawlessnightguard": {
+    "damnationprofessional": {
         "id": 1,
-        "name": "Flawless Nightguard",
+        "name": "Damnation Professional",
         "description": "Awarded for surviving and completing Hard Mode.",
         "color": 0x4C05D1,
     },
