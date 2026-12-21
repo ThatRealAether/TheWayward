@@ -1,6 +1,6 @@
 repo for a server called Mist of the Rapture
 
-Server Link: [not available yet]
+Server Link: https://discord.gg/GgpWx27sbB
 
 woah
 
