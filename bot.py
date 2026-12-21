@@ -47,7 +47,7 @@ GAME_DATA = {
         "property listing": "## __Property Listing__\n"
                 "The opposite of guessing game, you will be given a prompt and then you and your peers must come up with descriptors for said prompt. The more niche it is, the more points you get. But if you have to *really* stretch it to make it work, you get less points. capping out at 20. The person with the least points at the end of each round dies.",
         "monkeys paw": "## __Monkey's Paw__\n"
-                "Everyone must think of a cause for a wish that someone at random will think of, the wish must be somewhat vague, so that everyone can come up with something creative to not die. The least creative and interesting cause will die.\n"
+                "Everyone must think of a cause for a wish that someone at random will think of, the wish must be somewhat vague, so that everyone can come up with something creative to not die. The least creative and interesting cause will die.\n",
         "city rushdown": "## __City Rushdown__\n"
                 "The game takes place in a huge and booming city, except you are stuck on a platform. Your goal is to not die from electrocution, if the purple electricity happens to get passed to you, pass it to others by colliding with their bounding box.",
         "hook chasers": "## __Hook Chasers__\n"
