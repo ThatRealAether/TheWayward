@@ -11,34 +11,23 @@ class Secret(commands.Cog):
     @commands.command()
     async def secret(self, ctx):
         commands_list = (
-            "**!vivziepop**\n"
-            "**!ibrokearule**\n"
-            "**!killaether**\n"
-            "**!omegaflowey**\n"
-            "**!imstrong**\n"
-            "**!rannum**\n"
-            "**!ike**"
+            "**?ibrokearule**\n"
+            "**?killaether**\n"
+            "**?omegaflowey**\n"
+            "**?imstrong**\n"
+            "**?rannum**\n"
+            "**?ike**"
         )
         await ctx.send(commands_list)
-
-    @commands.command()
-    async def vivziepop(self, ctx):
-        author_mention = ctx.author.mention
-        message = (
-            f"{author_mention} i fucking hope you FUCKING die because FUCK you i FUCKING want "
-            f"you FUCKING dead because FUCK you I FUCKING WANT FUCKING YOU FUCKING DEAD "
-            f"FUCKING RIGHT FUCKING NOW YOU FUCKING NERD"
-        )
-        await ctx.send(message)
 
     @commands.command()
     async def ibrokearule(self, ctx):
         try:
             until = utcnow() + timedelta(seconds=60)
             await ctx.author.timeout(until)
-            await ctx.send("LOSER IMAGINE BREAKING A RULE LMAOOOO")
+            await ctx.send("Please do not break rules within MOTR")
         except discord.Forbidden:
-            await ctx.send("I can't time you out, idiot")
+            await ctx.send("You have not broken a rule.")
         except discord.HTTPException:
             await ctx.send("I don't think you *really* broke a rule, did you?")
 
@@ -47,7 +36,7 @@ class Secret(commands.Cog):
         try:
             until = utcnow() + timedelta(seconds=604800)
             await ctx.author.timeout(until)
-            await ctx.send("IMBOUTAKUUUUUUUUU")
+            await ctx.send("why?")
         except discord.Forbidden:
             await ctx.send("no :(")
         except discord.HTTPException:
@@ -73,7 +62,7 @@ class Secret(commands.Cog):
 
     @commands.command()
     async def hi(self, ctx):
-        await ctx.send("i hope you fucking die")
+        await ctx.send("hi")
 
     @commands.command()
     async def rannum(self, ctx):
