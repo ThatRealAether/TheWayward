@@ -46,6 +46,8 @@ GAME_DATA = {
                 "You and your peers are at the start of a bridge trying to cross it to get into a facility. But, something named *Helper Bot* is blocking your path, one by one you must go up and convince him to pass, succeed, and you make it through, fail, and you are killed. **DO NOT USE WINS AS AN ARGUEMENT TO GET INSIDE, THINK OF IT AS GETTING INTO CHARACTER**.",
         "property listing": "## __Property Listing__\n"
                 "The opposite of guessing game, you will be given a prompt and then you and your peers must come up with descriptors for said prompt. The more niche it is, the more points you get. But if you have to *really* stretch it to make it work, you get less points. capping out at 20. The person with the least points at the end of each round dies.",
+        "monkeys paw": "## __Monkey's Paw__\n"
+                "Everyone must think of a cause for a wish that someone at random will think of, the wish must be somewhat vague, so that everyone can come up with something creative to not die. The least creative and interesting cause will die.\n"
         "city rushdown": "## __City Rushdown__\n"
                 "The game takes place in a huge and booming city, except you are stuck on a platform. Your goal is to not die from electrocution, if the purple electricity happens to get passed to you, pass it to others by colliding with their bounding box.",
         "hook chasers": "## __Hook Chasers__\n"
@@ -60,8 +62,8 @@ GAME_DATA = {
                 "You and everyone else are put in one avatar. One person will be randomly selected to kill someone, either with everyone knowing, or not. At random a \"whiteout\" or \"blackout\" round will be chosen, whiteout is where the shooting is public, blackout is the opposite."
     },
     "Team Based": {
-        "locate the spy": "## __Locate the Spy__\n"
-               "You and your peers are thrown into an abandoned facility with a catch, some of you are spies, or worse. Use the role you are assigned to either survive on your own, help everyone, or sabotage those around you. But make sure to leave in time before the core reactor explodes. If a spy is let on at the end, everyone loses and the spies win. Though, there may be others with different plans in mind.",
+        # "locate the spy": "## __Locate the Spy__\n"
+        #        "You and your peers are thrown into an abandoned facility with a catch, some of you are spies, or worse. Use the role you are assigned to either survive on your own, help everyone, or sabotage those around you. But make sure to leave in time before the core reactor explodes. If a spy is let on at the end, everyone loses and the spies win. Though, there may be others with different plans in mind.",
         # "team attack": "## __Team Attack__\n"
         #        "Team Attack is an altered version of locate the spy but instead of there being spies you have to locate, you are split into teams. There are many exclusive roles to this mode, your goal is to beat the other team by taking all of them out, coordinate with your team and team leader to best use your abilities and plan on how to take out the other team.",
         "competitive cooking": "## __Competitive Cooking__\n"
