@@ -473,6 +473,51 @@ class EventCog(commands.Cog):
 
         return embed
 
+    @commands.command()
+    @commands.has_permissions(administrator=True)
+    async def attend(self, ctx, *players: discord.Member):
+        """Add +1 to attended_count for one or more users."""
+        if not players:
+            return await ctx.send("❌ Usage: `?attend @user1 @user2 ...`")
+
+        unique_players = list(dict.fromkeys(players))
+
+        for player in unique_players:
+            uid = str(player.id)
+            await db_execute(
+                self.pool,
+                """
+                INSERT INTO stats (user_id, attended_count)
+                VALUES ($1, 1)
+                ON CONFLICT (user_id) DO UPDATE
+                SET attended_count = COALESCE(stats.attended_count, 0) + 1
+                """,
+                uid
+            )
+
+        mentions = ", ".join(p.mention for p in unique_players)
+        await ctx.send(f"✅ Added **+1** attendance to: {mentions}")
+
+    @commands.command()
+    @commands.has_permissions(administrator=True)
+    async def setattended(self, ctx, player: discord.Member, count: int):
+        """Overwrite a user's attended_count."""
+        if count < 0:
+            return await ctx.send("❌ Attendance count cannot be negative.")
+
+        uid = str(player.id)
+        await db_execute(
+            self.pool,
+            """
+            INSERT INTO stats (user_id, attended_count)
+            VALUES ($1, $2)
+            ON CONFLICT (user_id) DO UPDATE
+            SET attended_count = EXCLUDED.attended_count
+            """,
+            uid, count
+        )
+        await ctx.send(f"✅ Set {player.display_name}'s total attendance to **{count}**.")
+
     @commands.hybrid_command(name="leaderboard", aliases=["lb", "stats"], description="See the stat leaderboard to see who is on top")
     async def leaderboard(self, ctx):
         stats = await self.get_stats()
