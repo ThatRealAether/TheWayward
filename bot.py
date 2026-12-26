@@ -404,7 +404,6 @@ class EventCog(commands.Cog):
         )
         embed.set_thumbnail(url=member.display_avatar.url)
 
-        # 2. Wins + (Marathon Wins)
         wins_text = f"**{wins}**"
         if marathon_wins > 0:
             wins_text += f" *(Marathon Wins: {marathon_wins})*"
@@ -456,7 +455,7 @@ class EventCog(commands.Cog):
         )
         milestones_text = (
             f"**{unlocked_count}/{total_milestones}**\n"
-            f"**Highest Milestone:** {highest_str}"
+            f"\n**Highest Milestone:** {highest_str}"
         )
         embed.add_field(name="Milestones Unlocked", value=milestones_text, inline=False)
 
