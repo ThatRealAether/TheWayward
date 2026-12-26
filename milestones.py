@@ -186,7 +186,6 @@ class MilestonesCog(commands.Cog):
         if not bot_member or not bot_member.guild_permissions.manage_roles:
             return
 
-        # Sort descending by ID: lowest rank (e.g., #3) first -> highest rank (#1) last
         ordered_milestones = sorted(MILESTONES.values(), key=lambda m: m["id"], reverse=True)
         roles_bottom_to_top: list[discord.Role] = []
 
@@ -325,7 +324,7 @@ class MilestonesCog(commands.Cog):
                 if role not in player.roles:
                     await player.add_roles(role, reason=f"Granted milestone: {info['name']}")
             except discord.Forbidden:
-                note = "\n⚠️ Move the bot's role higher in **Server Settings → Roles** to assign milestone roles."
+                note = "\nMove the bot's role higher in **Server Settings → Roles** to assign milestone roles."
 
         embed = discord.Embed(
             title="MILESTONE ACHIEVED",
@@ -370,9 +369,9 @@ class MilestonesCog(commands.Cog):
             try:
                 await player.remove_roles(role, reason=f"Revoked milestone: {info['name']}")
             except discord.Forbidden:
-                note = "\n⚠️ Missing permission to remove the milestone role."
+                note = "\nMissing permission to remove the milestone role."
 
-        await ctx.send(f"✅ Revoked **{info['name']}** from **{player.display_name}**.{note}")
+        await ctx.send(f"Revoked **{info['name']}** from **{player.display_name}**.{note}")
 
     @commands.command()
     @commands.has_permissions(administrator=True)
@@ -393,7 +392,7 @@ class MilestonesCog(commands.Cog):
             except discord.Forbidden:
                 pass
 
-        await ctx.send(f"✅ Cleared all milestones for **{player.display_name}**.")
+        await ctx.send(f"Cleared all milestones for **{player.display_name}**.")
 
 
 async def setup(bot):
