@@ -331,10 +331,10 @@ class EventCog(commands.Cog):
         new_commands = [cmd.name for cmd in local_commands if cmd.name not in existing_names]
 
         if not new_commands:
-            return await ctx.send("✅ All slash commands are already synced—nothing new to add!")
+            return await ctx.send("All slash commands are already synced—nothing new to add!")
 
         await self.bot.tree.sync()
-        await ctx.send(f"✅ Added **{len(new_commands)}** new slash command(s): {', '.join(f'`/{name}`' for name in new_commands)}")
+        await ctx.send(f"Added **{len(new_commands)}** new slash command(s): {', '.join(f'`/{name}`' for name in new_commands)}")
 
     @commands.hybrid_command(description="View all of the important info for the vrchat events! Also includes some legacy info.")
     async def geninfo(self, ctx):
@@ -480,7 +480,7 @@ class EventCog(commands.Cog):
     async def attend(self, ctx, *players: discord.Member):
         """Add +1 to attended_count for one or more users."""
         if not players:
-            return await ctx.send("❌ Usage: `?attend @user1 @user2 ...`")
+            return await ctx.send("No Players Found. Usage: `?attend @user1 @user2 ...`")
 
         unique_players = list(dict.fromkeys(players))
 
@@ -498,14 +498,14 @@ class EventCog(commands.Cog):
             )
 
         mentions = ", ".join(p.mention for p in unique_players)
-        await ctx.send(f"✅ Added **+1** attendance to: {mentions}")
+        await ctx.send(f"Added **+1** attendance to: {mentions}")
 
     @commands.command()
     @commands.has_permissions(administrator=True)
     async def setattended(self, ctx, player: discord.Member, count: int):
         """Overwrite a user's attended_count."""
         if count < 0:
-            return await ctx.send("❌ Attendance count cannot be negative.")
+            return await ctx.send("Attendance count cannot be negative.")
 
         uid = str(player.id)
         await db_execute(
@@ -518,7 +518,7 @@ class EventCog(commands.Cog):
             """,
             uid, count
         )
-        await ctx.send(f"✅ Set {player.display_name}'s total attendance to **{count}**.")
+        await ctx.send(f"Set {player.display_name}'s total attendance to **{count}**.")
 
     @commands.hybrid_command(name="leaderboard", aliases=["lb", "stats"], description="See the stat leaderboard to see who is on top")
     async def leaderboard(self, ctx):
@@ -550,7 +550,6 @@ class EventCog(commands.Cog):
                     items = [x for x in items if x[1]["attended_count"] > 0]
                     items.sort(key=lambda x: (-x[1]["attended_count"], -x[1]["wins"]))
                 elif self.category == "winrate":
-                    # Require at least 3 attended events so 1-for-1 players don't skew 100%
                     items = [x for x in items if x[1]["attended_count"] >= 3]
                     items.sort(key=lambda x: (-(x[1]["wins"] / x[1]["attended_count"]), -x[1]["wins"]))
 
@@ -810,7 +809,7 @@ class EventCog(commands.Cog):
         )
 
         if not rows:
-            return await ctx.send(f"⚠️ {member.display_name} has no recorded events.")
+            return await ctx.send(f"{member.display_name} has no recorded events.")
 
         normalized_counts = {}
 
@@ -851,7 +850,7 @@ class EventCog(commands.Cog):
         )
 
         if not rows:
-            return await ctx.send(f"⚠️ No placements found for {member.display_name}.")
+            return await ctx.send(f"No placements found for {member.display_name}.")
 
         placements = [row["br_placements"] for row in rows]
 
@@ -873,7 +872,7 @@ class EventCog(commands.Cog):
             uid
         )
         if not row or not row.get("events"):
-            return await ctx.send(f"⚠️ No events found for {user.display_name}.")
+            return await ctx.send(f"No events found for {user.display_name}.")
 
         events = list(row["events"] or [])
         br_placements = list(row["br_placements"] or [])
@@ -887,7 +886,7 @@ class EventCog(commands.Cog):
                 break
 
         if matched_index is None:
-            return await ctx.send(f"⚠️ Could not find an event matching `{event_name}` on `{date}` for {user.display_name}.")
+            return await ctx.send(f"Could not find an event matching `{event_name}` on `{date}` for {user.display_name}.")
 
         def is_br_event(text: str) -> bool:
             t = text.lower()
@@ -911,7 +910,7 @@ class EventCog(commands.Cog):
 
         await self.save_user_stats(uid, wins, br_placements, events, marathon_wins)
 
-        msg = f"✅ Removed event for {user.display_name}: `{removed_event}`"
+        msg = f"Removed event for {user.display_name}: `{removed_event}`"
         if removed_placement:
             msg += f" (removed placement: `{removed_placement}`)"
         await ctx.send(msg)
@@ -969,7 +968,7 @@ class EventCog(commands.Cog):
             """,
             uid, new_wins
         )
-        await ctx.send(f"✅ Set {member.display_name}'s wins to {new_wins}.")
+        await ctx.send(f"Set {member.display_name}'s wins to {new_wins}.")
 
     @commands.command()
     @commands.has_permissions(administrator=True)
@@ -1005,7 +1004,7 @@ class EventCog(commands.Cog):
             total_wins, user_id
         )
 
-        await ctx.send(f"✅ Recalculated wins for {member.display_name}: **{total_wins}**")
+        await ctx.send(f"Recalculated wins for {member.display_name}: **{total_wins}**")
 
     @commands.command()
     @commands.has_permissions(administrator=True)
@@ -1088,7 +1087,7 @@ class EventCog(commands.Cog):
         )
 
         if not source_totals:
-            return await ctx.send(f"⚠️ {source.display_name} has no stats to clone.")
+            return await ctx.send(f"{source.display_name} has no stats to clone.")
 
         target_totals = await db_fetchrow(self.pool,
             "SELECT br_placements, events, marathon_wins FROM stats WHERE user_id = $1",
@@ -1130,7 +1129,7 @@ class EventCog(commands.Cog):
                 continue
 
         await ctx.send(
-            f"✅ Cloned **{cloned_count}** event entries and updated totals (BR placements, events, marathon wins) from {source.display_name} → {target.display_name}."
+            f"Cloned **{cloned_count}** event entries and updated totals (BR placements, events, marathon wins) from {source.display_name} → {target.display_name}."
         )
 
     
