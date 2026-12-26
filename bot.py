@@ -267,15 +267,17 @@ class EventCog(commands.Cog):
     async def get_stats(self):
         rows = await db_fetch(
             self.pool,
-            "SELECT user_id, wins, br_placements, events, marathon_wins FROM stats"
+            "SELECT * FROM stats"
         )
         data = {}
         for row in rows:
-            data[row['user_id']] = {
-                "wins": row['wins'],
-                "br_placements": row['br_placements'] or [],
-                "events": row['events'] or [],
-                "marathon_wins": row['marathon_wins'] or 0,
+            row_dict = dict(row)
+            data[row_dict['user_id']] = {
+                "wins": row_dict.get('wins') or 0,
+                "br_placements": row_dict.get('br_placements') or [],
+                "events": row_dict.get('events') or [],
+                "marathon_wins": row_dict.get('marathon_wins') or 0,
+                "attended_count": row_dict.get('attended_count') or 0,
             }
         return data
 
@@ -522,72 +524,152 @@ class EventCog(commands.Cog):
     async def leaderboard(self, ctx):
         stats = await self.get_stats()
         if not stats:
-            await ctx.send("No stats found yet.")
-            return
+            return await ctx.send("No stats found yet.")
 
-        sorted_users = sorted(
-            stats.items(),
-            key=lambda item: (-item[1].get("wins", 0), -len(item[1].get("br_placements", [])))
-        )
-        per_page = 8
-        max_page = (len(sorted_users) - 1) // per_page + 1
-
-        class StatsLeaderboardView(ui.View):
-            def __init__(self, ctx):
+        class LeaderboardView(ui.View):
+            def __init__(self, ctx, raw_stats):
                 super().__init__(timeout=180)
                 self.ctx = ctx
+                self.raw_stats = raw_stats
+                self.category = "wins"
                 self.page = 1
-                self.prev_button.disabled = True
-                if max_page <= 1:
-                    self.next_button.disabled = True
+                self.per_page = 10
+                self.sorted_users = []
+                self.max_page = 1
+                self.resort()
 
-            async def update_embed(self):
-                start = (self.page - 1) * per_page
-                end = start + per_page
-                page_users = sorted_users[start:end]
+            def resort(self):
+                items = list(self.raw_stats.items())
+                if self.category == "wins":
+                    items = [x for x in items if x[1]["wins"] > 0]
+                    items.sort(key=lambda x: (-x[1]["wins"], -len(x[1]["br_placements"])))
+                elif self.category == "marathon":
+                    items = [x for x in items if x[1]["marathon_wins"] > 0]
+                    items.sort(key=lambda x: (-x[1]["marathon_wins"], -x[1]["wins"]))
+                elif self.category == "attendance":
+                    items = [x for x in items if x[1]["attended_count"] > 0]
+                    items.sort(key=lambda x: (-x[1]["attended_count"], -x[1]["wins"]))
+                elif self.category == "winrate":
+                    # Require at least 3 attended events so 1-for-1 players don't skew 100%
+                    items = [x for x in items if x[1]["attended_count"] >= 3]
+                    items.sort(key=lambda x: (-(x[1]["wins"] / x[1]["attended_count"]), -x[1]["wins"]))
+
+                self.sorted_users = items
+                self.max_page = max(1, (len(self.sorted_users) - 1) // self.per_page + 1)
+                self.page = 1
+                self.update_buttons()
+
+            def update_buttons(self):
+                self.prev_button.disabled = (self.page <= 1)
+                self.next_button.disabled = (self.page >= self.max_page)
+
+            async def build_embed(self):
+                titles = {
+                    "wins": ("🏆 Wins Leaderboard", "Ranked by total event victories"),
+                    "winrate": ("📈 Winrate Leaderboard", "Ranked by win percentage (min. 3 attended)"),
+                    "marathon": ("🔥 Marathon Wins Leaderboard", "Ranked by marathon victories"),
+                    "attendance": ("🎟️ Attendance Leaderboard", "Ranked by total events attended"),
+                }
+                title, subtitle = titles[self.category]
+
                 embed = discord.Embed(
-                    title=f"🏆 Top Players by Wins (Page {self.page}/{max_page})",
-                    description="",
+                    title=title,
+                    description=f"-# {subtitle}\n\n",
                     color=discord.Color(0x55C7F2)
                 )
+
+                if not self.sorted_users:
+                    embed.description += "*No qualifying players in this category yet.*"
+                    embed.set_footer(text=f"Page 1/1")
+                    return embed
+
+                start = (self.page - 1) * self.per_page
+                end = start + self.per_page
+                page_users = self.sorted_users[start:end]
+
+                medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+                lines = []
+
                 for idx, (uid, data) in enumerate(page_users, start=start + 1):
-                    member = ctx.guild.get_member(int(uid))
+                    member = self.ctx.guild.get_member(int(uid))
                     if not member:
                         try:
-                            member = await ctx.guild.fetch_member(int(uid))
+                            member = await self.ctx.guild.fetch_member(int(uid))
                         except:
                             member = None
                     mention = member.mention if member else f"<@{uid}>"
-                    wins = data.get("wins", 0)
-                    marathon = data.get("marathon_wins", 0)
-                    extra = f" | Marathon Wins: **{marathon}**" if marathon > 0 else ""
-                    embed.description += f"**{idx}.** {mention}\n — **{wins}** wins{extra}\n\n"
+                    rank_badge = medals.get(idx, f"`{idx}.`")
+
+                    if self.category == "wins":
+                        m_wins = data["marathon_wins"]
+                        extra = f" *({m_wins} Marathon)*" if m_wins > 0 else ""
+                        stat_str = f"**{data['wins']}** wins{extra}"
+                    elif self.category == "winrate":
+                        wr = min(100.0, (data["wins"] / data["attended_count"]) * 100)
+                        stat_str = f"**{wr:.1f}%** ({data['wins']}/{data['attended_count']})"
+                    elif self.category == "marathon":
+                        stat_str = f"**{data['marathon_wins']}** marathon wins"
+                    elif self.category == "attendance":
+                        stat_str = f"**{data['attended_count']}** attended"
+
+                    lines.append(f"{rank_badge} {mention} — {stat_str}")
+
+                embed.description += "\n".join(lines)
+
+                author_id = str(self.ctx.author.id)
+                author_rank = next(
+                    (i for i, (uid, _) in enumerate(self.sorted_users, start=1) if uid == author_id),
+                    None
+                )
+                footer_parts = []
+                if author_rank:
+                    footer_parts.append(f"Your Rank: #{author_rank}")
+                footer_parts.append(f"Page {self.page}/{self.max_page}")
+                embed.set_footer(text=" • ".join(footer_parts))
+
                 return embed
 
-            @ui.button(label="Previous", style=discord.ButtonStyle.blurple)
+            @ui.select(
+                placeholder="Switch Leaderboard Category...",
+                options=[
+                    discord.SelectOption(label="Total Wins", value="wins", emoji="🏆", default=True),
+                    discord.SelectOption(label="Winrate", value="winrate", emoji="📈"),
+                    discord.SelectOption(label="Marathon Wins", value="marathon", emoji="🔥"),
+                    discord.SelectOption(label="Total Attendance", value="attendance", emoji="🎟️"),
+                ]
+            )
+            async def category_select(self, interaction: discord.Interaction, select: ui.Select):
+                if interaction.user != self.ctx.author:
+                    return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
+                self.category = select.values[0]
+                for opt in select.options:
+                    opt.default = (opt.value == self.category)
+                self.resort()
+                embed = await self.build_embed()
+                await interaction.response.edit_message(embed=embed, view=self)
+
+            @ui.button(label="Previous", style=discord.ButtonStyle.secondary)
             async def prev_button(self, interaction: discord.Interaction, button: ui.Button):
                 if interaction.user != self.ctx.author:
                     return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
                 if self.page > 1:
                     self.page -= 1
-                    self.prev_button.disabled = self.page == 1
-                    self.next_button.disabled = False
-                    embed = await self.update_embed()
+                    self.update_buttons()
+                    embed = await self.build_embed()
                     await interaction.response.edit_message(embed=embed, view=self)
 
-            @ui.button(label="Next", style=discord.ButtonStyle.blurple)
+            @ui.button(label="Next", style=discord.ButtonStyle.secondary)
             async def next_button(self, interaction: discord.Interaction, button: ui.Button):
                 if interaction.user != self.ctx.author:
                     return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
-                if self.page < max_page:
+                if self.page < self.max_page:
                     self.page += 1
-                    self.next_button.disabled = self.page == max_page
-                    self.prev_button.disabled = False
-                    embed = await self.update_embed()
+                    self.update_buttons()
+                    embed = await self.build_embed()
                     await interaction.response.edit_message(embed=embed, view=self)
 
-        view = StatsLeaderboardView(ctx)
-        embed = await view.update_embed()
+        view = LeaderboardView(ctx, stats)
+        embed = await view.build_embed()
         await ctx.send(embed=embed, view=view)
 
     @commands.hybrid_command(description="View a player's profile, recent wins, milestones, and best game")
