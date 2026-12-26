@@ -182,8 +182,8 @@ class EventCog(commands.Cog):
             self.pages = [
                 ("Bot Commands", (
                     "# __Bot Commands__\n"
-                    "- **?stats** - Displays the stats of all users\n"
-                    "- **?stats [@user]** - Displays the stats of a specific user\n"
+                    "- **?leaderboard** - Displays the stats of all users\n"
+                    "- **?profile [@user]** - Displays the stats of a specific user\n"
                     "- **?index** — Show list of game modes (reply with name to see description)\n"
                     "- **?search [game name]** — Show winners of a specific game mode\n"
                     "- **?variety [@user]** - Displays the amount of event wins they have, and their most commonly won events\n"
@@ -615,13 +615,49 @@ class EventCog(commands.Cog):
 
     @commands.command()
     @commands.has_permissions(administrator=True)
-    async def testprofile(self, ctx, player: discord.Member = None, mode: str = "normal"):
-        """Generate a simulated profile embed (modes: normal, max, empty)."""
+    async def testprofile(self, ctx, player: discord.Member = None, *, args: str = ""):
+        """Generate a simulated profile embed with optional mode and exclude rules.
+        Example: ?testprofile @user max exclude: {[milestones: raptured, damnationprofessional], [br placements: 1st]}
+        """
         target = player or ctx.author
-        mode = mode.lower()
+        raw_args = args.strip()
+
+        mode = "normal"
+        exclude_block = ""
+
+        exclude_match = re.search(r"exclude:\s*\{(.*)\}", raw_args, re.IGNORECASE | re.DOTALL)
+        if exclude_match:
+            exclude_block = exclude_match.group(1)
+            prefix = raw_args[:exclude_match.start()].strip().lower()
+            if prefix in ("normal", "max", "empty"):
+                mode = prefix
+        else:
+            if raw_args.lower() in ("normal", "max", "empty"):
+                mode = raw_args.lower()
 
         if mode == "empty":
             return await ctx.send("No Data Found")
+
+        excluded_milestones = set()
+        excluded_br = set()
+        excluded_games = set()
+
+        for bracket_content in re.findall(r"\[([^\]]+)\]", exclude_block):
+            if ":" not in bracket_content:
+                continue
+            category, values_str = bracket_content.split(":", 1)
+            cat_clean = category.strip().lower().replace("_", " ")
+            items = [v.strip().lower() for v in values_str.split(",") if v.strip()]
+
+            if cat_clean in ("milestones", "milestone"):
+                for item in items:
+                    for k, info in MILESTONES.items():
+                        if item in (k.lower(), info["name"].lower(), str(info["id"])):
+                            excluded_milestones.add(k)
+            elif cat_clean in ("br placements", "br placement", "br", "placements"):
+                excluded_br.update(items)
+            elif cat_clean in ("games", "game", "events", "event"):
+                excluded_games.update(items)
 
         all_games = [
             game.title()
@@ -633,20 +669,37 @@ class EventCog(commands.Cog):
             for variants in EVENT_ALIASES.values()
             for variant in variants
         ]
-        sample_pool = all_games + alias_samples
+        sample_pool = [
+            g for g in (all_games + alias_samples)
+            if g.lower() not in excluded_games and normalize_event(g).lower() not in excluded_games
+        ] or ["Hide and Seek"]
+
+        br_pool = [
+            p for p in ["1st", "2nd", "3rd", "4th", "5th"]
+            if p.lower() not in excluded_br
+        ]
+
+        milestone_pool = [
+            k for k in MILESTONES.keys()
+            if k not in excluded_milestones
+        ]
 
         if mode == "max":
             event_count = random.randint(25, 40)
             fake_events = [f"{random.choice(sample_pool)} (Date: 12/{random.randint(1, 28)})" for _ in range(event_count)]
-            fake_br = random.choices(["1st", "2nd", "3rd", "4th", "5th"], k=random.randint(6, 12))
+            fake_br = random.choices(br_pool, k=random.randint(6, 12)) if br_pool else []
             fake_marathon = random.randint(3, 6)
-            fake_milestones = list(MILESTONES.keys())
+            fake_milestones = milestone_pool
         else:
             event_count = random.randint(4, 15)
             fake_events = [f"{random.choice(sample_pool)} (Date: 12/{random.randint(1, 28)})" for _ in range(event_count)]
-            fake_br = random.choices(["1st", "2nd", "3rd", "4th", "5th"], k=random.randint(0, 5))
+            fake_br = random.choices(br_pool, k=random.randint(0, 5)) if br_pool else []
             fake_marathon = random.choice([0, 0, 1, 2])
-            fake_milestones = random.sample(list(MILESTONES.keys()), k=random.randint(1, len(MILESTONES) - 1))
+            if milestone_pool:
+                max_pick = max(1, len(milestone_pool) - 1) if len(milestone_pool) > 1 else 1
+                fake_milestones = random.sample(milestone_pool, k=random.randint(1, max_pick))
+            else:
+                fake_milestones = []
 
         br_wins = sum(1 for p in fake_br if p == "1st")
         total_wins = len(fake_events) + br_wins
