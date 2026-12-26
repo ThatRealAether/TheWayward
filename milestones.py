@@ -7,35 +7,41 @@ from PIL import Image
 
 MILESTONES = {
     "constantwanderer": {
-        "id": 5,
+        "id": 6,
         "name": "Constant Wanderer",
         "description": "Awarded for consistently attending events, glad to have you.",
         "color": 0x8363D2,
     },
     "experiencedsurvivor": {
-        "id": 4,
+        "id": 5,
         "name": "Experienced Survivor",
         "description": "Awarded for consistently placing well in events.",
         "color": 0x52E5AD,
     },
     "tokyodriftlookalike": {
-        "id": 3,
+        "id": 4,
         "name": "Tokyo Drift Lookalike",
         "description": "Awarded for placing 1st in a Race Royal.",
         "color": 0xFFFC9F,
     },
     "weepingeld": {
-        "id": 2,
+        "id": 3,
         "name": "Weeping Eld",
         "description": "Awarded for beating Invaders.",
         "color": 0x154DC7,
     },
     "damnationprofessional": {
-        "id": 1,
+        "id": 2,
         "name": "Damnation Professional",
         "description": "Awarded for surviving and completing Hard Mode.",
-        "color": 0x4C05D1,
+        "color": 0x9E1132,
     },
+    "raptured": {
+        "id": 1,
+        "name": "Raptured",
+        "description": "Awarded for surviving and completing Fredbear's Revenge.",
+        "color": 0x4C05d1,
+    }
 }
 
 async def db_fetchrow(pool, query, *args):
