@@ -455,7 +455,7 @@ class EventCog(commands.Cog):
         )
         milestones_text = (
             f"**{unlocked_count}/{total_milestones}**\n"
-            f"\n**Highest Milestone:** {highest_str}"
+            f"**Highest Milestone:** {highest_str}"
         )
         embed.add_field(name="Milestones Unlocked", value=milestones_text, inline=False)
 
