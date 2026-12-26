@@ -411,7 +411,22 @@ class EventCog(commands.Cog):
             wins_text += f" *(Marathon Wins: {marathon_wins})*"
         embed.add_field(name="Wins", value=wins_text, inline=False)
 
-        recent_raw = events[-3:][::-1]
+        def is_br_event(text: str) -> bool:
+            t = text.lower()
+            return ("royal" in t) or ("race royal" in t)
+
+        won_events = []
+        br_idx = 0
+        for e in events:
+            if is_br_event(e):
+                placement = br_placements[br_idx] if br_idx < len(br_placements) else ""
+                br_idx += 1
+                if isinstance(placement, str) and placement.strip().lower() == "1st":
+                    won_events.append(e)
+            else:
+                won_events.append(e)
+
+        recent_raw = won_events[-3:][::-1]
         if recent_raw:
             cleaned_recent = [e.split("(Date:")[0].split("(")[0].strip() for e in recent_raw]
             recent_counts = Counter(cleaned_recent)
@@ -461,8 +476,8 @@ class EventCog(commands.Cog):
         )
         embed.add_field(name="Milestones Unlocked", value=milestones_text, inline=False)
 
-        if events:
-            normalized_counts = Counter(normalize_event(e) for e in events)
+        if won_events:
+            normalized_counts = Counter(normalize_event(e) for e in won_events)
             best_game, best_count = normalized_counts.most_common(1)[0]
             win_label = "win" if best_count == 1 else "wins"
             best_game_text = f"**{best_game}** ({best_count} {win_label})"
@@ -533,7 +548,7 @@ class EventCog(commands.Cog):
                 self.raw_stats = raw_stats
                 self.category = "wins"
                 self.page = 1
-                self.per_page = 10
+                self.per_page = 8
                 self.sorted_users = []
                 self.max_page = 1
                 self.resort()
@@ -566,7 +581,6 @@ class EventCog(commands.Cog):
                 titles = {
                     "wins": ("🏆 Wins Leaderboard", "Ranked by total event victories"),
                     "winrate": ("📈 Winrate Leaderboard", "Ranked by win percentage (min. 3 attended)"),
-                    "marathon": ("🔥 Marathon Wins Leaderboard", "Ranked by marathon victories"),
                     "attendance": ("🎟️ Attendance Leaderboard", "Ranked by total events attended"),
                 }
                 title, subtitle = titles[self.category]
@@ -579,15 +593,20 @@ class EventCog(commands.Cog):
 
                 if not self.sorted_users:
                     embed.description += "*No qualifying players in this category yet.*"
-                    embed.set_footer(text=f"Page 1/1")
+                    embed.set_footer(text="Page 1/1")
                     return embed
 
                 start = (self.page - 1) * self.per_page
                 end = start + self.per_page
                 page_users = self.sorted_users[start:end]
 
-                medals = {1: "🥇", 2: "🥈", 3: "🥉"}
-                lines = []
+                podium_headers = {
+                    1: "👑 **1ST PLACE**",
+                    2: "🥈 **2ND PLACE**",
+                    3: "🥉 **3RD PLACE**",
+                }
+                podium_lines = []
+                regular_lines = []
 
                 for idx, (uid, data) in enumerate(page_users, start=start + 1):
                     member = self.ctx.guild.get_member(int(uid))
@@ -597,7 +616,6 @@ class EventCog(commands.Cog):
                         except:
                             member = None
                     mention = member.mention if member else f"<@{uid}>"
-                    rank_badge = medals.get(idx, f"`{idx}.`")
 
                     if self.category == "wins":
                         m_wins = data["marathon_wins"]
@@ -611,9 +629,18 @@ class EventCog(commands.Cog):
                     elif self.category == "attendance":
                         stat_str = f"**{data['attended_count']}** attended"
 
-                    lines.append(f"{rank_badge} {mention} — {stat_str}")
+                    if idx in podium_headers:
+                        podium_lines.append(f"{podium_headers[idx]} — {mention}\n┗ {stat_str}")
+                    else:
+                        regular_lines.append(f"`{idx}.` {mention} — {stat_str}")
 
-                embed.description += "\n".join(lines)
+                if podium_lines:
+                    embed.description += "\n\n".join(podium_lines)
+                    if regular_lines:
+                        embed.description += "\n────────────────────────\n"
+
+                if regular_lines:
+                    embed.description += "\n\n".join(regular_lines)
 
                 author_id = str(self.ctx.author.id)
                 author_rank = next(
@@ -633,7 +660,6 @@ class EventCog(commands.Cog):
                 options=[
                     discord.SelectOption(label="Total Wins", value="wins", emoji="🏆", default=True),
                     discord.SelectOption(label="Winrate", value="winrate", emoji="📈"),
-                    discord.SelectOption(label="Marathon Wins", value="marathon", emoji="🔥"),
                     discord.SelectOption(label="Total Attendance", value="attendance", emoji="🎟️"),
                 ]
             )
