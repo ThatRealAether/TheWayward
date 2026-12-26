@@ -12,6 +12,9 @@ import json
 import asyncpg
 import re
 from datetime import datetime
+import random
+from collections import Counter
+from milestones import MILESTONES
 
 app = Flask('')
 
@@ -64,8 +67,8 @@ GAME_DATA = {
     "Team Based": {
         # "locate the spy": "## __Locate the Spy__\n"
         #        "You and your peers are thrown into an abandoned facility with a catch, some of you are spies, or worse. Use the role you are assigned to either survive on your own, help everyone, or sabotage those around you. But make sure to leave in time before the core reactor explodes. If a spy is let on at the end, everyone loses and the spies win. Though, there may be others with different plans in mind.",
-        # "team attack": "## __Team Attack__\n"
-        #        "Team Attack is an altered version of locate the spy but instead of there being spies you have to locate, you are split into teams. There are many exclusive roles to this mode, your goal is to beat the other team by taking all of them out, coordinate with your team and team leader to best use your abilities and plan on how to take out the other team.",
+        "team attack": "## __Team Attack__\n"
+               "Team Attack is an altered version of locate the spy but instead of there being spies you have to locate, you are split into teams. There are many exclusive roles to this mode, your goal is to beat the other team by taking all of them out, coordinate with your team and team leader to best use your abilities and plan on how to take out the other team.",
         "competitive cooking": "## __Competitive Cooking__\n"
                 "Your goal is to work with the team you have been assigned to out-cook the other team! The opposing team gets eliminated, doesn't matter about the team size, ranging from 2 all the way to 8, just come out on top.",
         "co-operative cooking": "## __Co-operative Cooking__\n"
@@ -279,12 +282,16 @@ class EventCog(commands.Cog):
     async def get_user_stats(self, user_id):
         row = await db_fetchrow(
             self.pool,
-            "SELECT wins, br_placements, events, marathon_wins FROM stats WHERE user_id=$1",
+            "SELECT * FROM stats WHERE user_id=$1",
             user_id
         )
         if row:
-            br_placements = row['br_placements'] or []
-            events = row['events'] or []
+            row_dict = dict(row)
+            br_placements = row_dict.get('br_placements') or []
+            events = row_dict.get('events') or []
+            unlocked_milestones = row_dict.get('unlocked_milestones') or []
+            marathon_wins = row_dict.get('marathon_wins') or 0
+            attended_count = row_dict.get('attended_count')
 
             br_wins = sum(1 for placement in br_placements if placement == "1st")
             total_wins = len(events) + br_wins
@@ -293,10 +300,19 @@ class EventCog(commands.Cog):
                 "wins": total_wins,
                 "br_placements": br_placements,
                 "events": events,
-                "marathon_wins": row['marathon_wins'] or 0,
+                "marathon_wins": marathon_wins,
+                "unlocked_milestones": unlocked_milestones,
+                "attended_count": attended_count,
             }
         else:
-            return {"wins": 0, "br_placements": [], "events": [], "marathon_wins": 0}
+            return {
+                "wins": 0,
+                "br_placements": [],
+                "events": [],
+                "marathon_wins": 0,
+                "unlocked_milestones": [],
+                "attended_count": None,
+            }
 
     @commands.command()
     async def list(self, ctx):
@@ -365,7 +381,244 @@ class EventCog(commands.Cog):
             await ctx.send(f"Recorded non-battle royal event **{event_name}** for {player.display_name} on {date}.")
 
         await self.save_user_stats(uid, wins, br_placements, events, marathon_wins)
+        
 
+    def build_profile_embed(self, member: discord.Member, data: dict, is_test: bool = False) -> discord.Embed:
+        wins = data.get("wins", 0)
+        marathon_wins = data.get("marathon_wins", 0)
+        events = data.get("events") or []
+        br_placements = data.get("br_placements") or []
+        unlocked = [k for k in (data.get("unlocked_milestones") or []) if k in MILESTONES]
+        attended_count = data.get("attended_count")
+
+        ordered_milestones = sorted(MILESTONES.items(), key=lambda item: item[1]["id"])
+        highest_unlocked = next(
+            (info for key, info in ordered_milestones if key in unlocked),
+            None
+        )
+        embed_color = discord.Color(highest_unlocked["color"]) if highest_unlocked else discord.Color(0x55C7F2)
+
+        embed = discord.Embed(
+            title=f"{member.display_name}'s Profile",
+            color=embed_color
+        )
+        embed.set_thumbnail(url=member.display_avatar.url)
+
+        # 2. Wins + (Marathon Wins)
+        wins_text = f"**{wins}**"
+        if marathon_wins > 0:
+            wins_text += f" *(Marathon Wins: {marathon_wins})*"
+        embed.add_field(name="Wins", value=wins_text, inline=False)
+
+        recent_raw = events[-3:][::-1]
+        if recent_raw:
+            cleaned_recent = [e.split("(Date:")[0].split("(")[0].strip() for e in recent_raw]
+            recent_counts = Counter(cleaned_recent)
+            formatted_recent = [
+                f"{name} ({count})" if count > 1 else name
+                for name, count in recent_counts.items()
+            ]
+            recent_text = f"-# {', '.join(formatted_recent)}"
+        else:
+            recent_text = "-# None"
+        embed.add_field(name="3 Most Recent Wins", value=recent_text, inline=False)
+
+        if br_placements:
+            placement_counts = Counter(br_placements)
+            def placement_sort_key(p):
+                m = re.search(r"\d+", p)
+                return int(m.group()) if m else 999
+
+            sorted_placements = sorted(placement_counts.items(), key=lambda x: placement_sort_key(x[0]))
+            formatted_placements = [
+                f"{p} ({c})" if c > 1 else p
+                for p, c in sorted_placements
+            ]
+            br_text = f"**{len(br_placements)} Total** — {', '.join(formatted_placements)}"
+        else:
+            br_text = "None"
+        embed.add_field(name="BR Placements", value=br_text, inline=False)
+
+        if attended_count is not None and attended_count > 0:
+            winrate = min(100.0, (wins / attended_count) * 100)
+            attendance_text = f"**{attended_count}** *({winrate:.1f}% Winrate)*"
+        elif attended_count == 0:
+            attendance_text = "**0**"
+        else:
+            attendance_text = "*Tracking Soon*"
+        embed.add_field(name="Total Attendance", value=attendance_text, inline=False)
+
+        total_milestones = len(MILESTONES)
+        unlocked_count = len(unlocked)
+        highest_str = (
+            f"{highest_unlocked['name']} (#{highest_unlocked['id']})"
+            if highest_unlocked else "None"
+        )
+        milestones_text = (
+            f"**{unlocked_count}/{total_milestones}**\n"
+            f"**Highest Milestone:** {highest_str}"
+        )
+        embed.add_field(name="Milestones Unlocked", value=milestones_text, inline=False)
+
+        if events:
+            normalized_counts = Counter(normalize_event(e) for e in events)
+            best_game, best_count = normalized_counts.most_common(1)[0]
+            win_label = "win" if best_count == 1 else "wins"
+            best_game_text = f"**{best_game}** ({best_count} {win_label})"
+        else:
+            best_game_text = "None"
+        embed.add_field(name="Best Game", value=best_game_text, inline=False)
+
+        if is_test:
+            embed.set_footer(text="⚠️ Simulated Test Profile")
+
+        return embed
+
+    @commands.hybrid_command(name="leaderboard", aliases=["lb", "stats"], description="See the stat leaderboard to see who is on top")
+    async def leaderboard(self, ctx):
+        stats = await self.get_stats()
+        if not stats:
+            await ctx.send("No stats found yet.")
+            return
+
+        sorted_users = sorted(
+            stats.items(),
+            key=lambda item: (-item[1].get("wins", 0), -len(item[1].get("br_placements", [])))
+        )
+        per_page = 8
+        max_page = (len(sorted_users) - 1) // per_page + 1
+
+        class StatsLeaderboardView(ui.View):
+            def __init__(self, ctx):
+                super().__init__(timeout=180)
+                self.ctx = ctx
+                self.page = 1
+                self.prev_button.disabled = True
+                if max_page <= 1:
+                    self.next_button.disabled = True
+
+            async def update_embed(self):
+                start = (self.page - 1) * per_page
+                end = start + per_page
+                page_users = sorted_users[start:end]
+                embed = discord.Embed(
+                    title=f"🏆 Top Players by Wins (Page {self.page}/{max_page})",
+                    description="",
+                    color=discord.Color(0x55C7F2)
+                )
+                for idx, (uid, data) in enumerate(page_users, start=start + 1):
+                    member = ctx.guild.get_member(int(uid))
+                    if not member:
+                        try:
+                            member = await ctx.guild.fetch_member(int(uid))
+                        except:
+                            member = None
+                    mention = member.mention if member else f"<@{uid}>"
+                    wins = data.get("wins", 0)
+                    marathon = data.get("marathon_wins", 0)
+                    extra = f" | Marathon Wins: **{marathon}**" if marathon > 0 else ""
+                    embed.description += f"**{idx}.** {mention}\n — **{wins}** wins{extra}\n\n"
+                return embed
+
+            @ui.button(label="Previous", style=discord.ButtonStyle.blurple)
+            async def prev_button(self, interaction: discord.Interaction, button: ui.Button):
+                if interaction.user != self.ctx.author:
+                    return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
+                if self.page > 1:
+                    self.page -= 1
+                    self.prev_button.disabled = self.page == 1
+                    self.next_button.disabled = False
+                    embed = await self.update_embed()
+                    await interaction.response.edit_message(embed=embed, view=self)
+
+            @ui.button(label="Next", style=discord.ButtonStyle.blurple)
+            async def next_button(self, interaction: discord.Interaction, button: ui.Button):
+                if interaction.user != self.ctx.author:
+                    return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
+                if self.page < max_page:
+                    self.page += 1
+                    self.next_button.disabled = self.page == max_page
+                    self.prev_button.disabled = False
+                    embed = await self.update_embed()
+                    await interaction.response.edit_message(embed=embed, view=self)
+
+        view = StatsLeaderboardView(ctx)
+        embed = await view.update_embed()
+        await ctx.send(embed=embed, view=view)
+
+    @commands.hybrid_command(description="View a player's profile, recent wins, milestones, and best game")
+    async def profile(self, ctx, player: discord.Member = None):
+        target = player or ctx.author
+        uid = str(target.id)
+        data = await self.get_user_stats(uid)
+
+        has_attendance = (data.get("attended_count") or 0) > 0
+        if (
+            not data
+            or (
+                data["wins"] == 0
+                and not data["br_placements"]
+                and not data["events"]
+                and data["marathon_wins"] == 0
+                and not data["unlocked_milestones"]
+                and not has_attendance
+            )
+        ):
+            return await ctx.send("No Data Found")
+
+        embed = self.build_profile_embed(target, data, is_test=False)
+        await ctx.send(embed=embed)
+
+    @commands.command()
+    @commands.has_permissions(administrator=True)
+    async def testprofile(self, ctx, player: discord.Member = None, mode: str = "normal"):
+        """Generate a simulated profile embed (modes: normal, max, empty)."""
+        target = player or ctx.author
+        mode = mode.lower()
+
+        if mode == "empty":
+            return await ctx.send("No Data Found")
+
+        all_games = [
+            game.title()
+            for category in GAME_DATA.values()
+            for game in category.keys()
+        ]
+        alias_samples = [
+            variant
+            for variants in EVENT_ALIASES.values()
+            for variant in variants
+        ]
+        sample_pool = all_games + alias_samples
+
+        if mode == "max":
+            event_count = random.randint(25, 40)
+            fake_events = [f"{random.choice(sample_pool)} (Date: 12/{random.randint(1, 28)})" for _ in range(event_count)]
+            fake_br = random.choices(["1st", "2nd", "3rd", "4th", "5th"], k=random.randint(6, 12))
+            fake_marathon = random.randint(3, 6)
+            fake_milestones = list(MILESTONES.keys())
+        else:
+            event_count = random.randint(4, 15)
+            fake_events = [f"{random.choice(sample_pool)} (Date: 12/{random.randint(1, 28)})" for _ in range(event_count)]
+            fake_br = random.choices(["1st", "2nd", "3rd", "4th", "5th"], k=random.randint(0, 5))
+            fake_marathon = random.choice([0, 0, 1, 2])
+            fake_milestones = random.sample(list(MILESTONES.keys()), k=random.randint(1, len(MILESTONES) - 1))
+
+        br_wins = sum(1 for p in fake_br if p == "1st")
+        total_wins = len(fake_events) + br_wins
+        fake_attendance = total_wins + random.randint(2, 18)
+
+        fake_data = {
+            "wins": total_wins,
+            "br_placements": fake_br,
+            "events": fake_events,
+            "marathon_wins": fake_marathon,
+            "unlocked_milestones": fake_milestones,
+            "attended_count": fake_attendance,
+        }
+
+        embed = self.build_profile_embed(target, fake_data, is_test=True)
+        await ctx.send(embed=embed)
     
     @commands.hybrid_command(description="See the total amount of unique events they've won alongside their most commonly won events!")
     async def variety(self, ctx, member: discord.Member = None):
@@ -642,110 +895,6 @@ class EventCog(commands.Cog):
             color=discord.Color(0x55C7F2)
         )
         await ctx.send(embed=embed)
-
-    @commands.hybrid_command(description="See the stat leaderboard to see who is on top, or type in a user to see their specific stats")
-    async def stats(self, ctx, player: discord.Member = None):
-
-        if player is None:
-            stats = await self.get_stats()
-            if not stats:
-                await ctx.send("No stats found yet.")
-                return
-
-            sorted_users = sorted(
-                stats.items(),
-                key=lambda item: (-item[1].get("wins", 0), -len(item[1].get("br_placements", [])))
-            )
-            per_page = 8
-            max_page = (len(sorted_users) - 1) // per_page + 1
-
-            class StatsLeaderboardView(ui.View):
-                def __init__(self, ctx):
-                    super().__init__(timeout=180)
-                    self.ctx = ctx
-                    self.page = 1
-                    self.prev_button.disabled = True
-                    if max_page <= 1:
-                        self.next_button.disabled = True
-
-                async def update_embed(self):
-                    start = (self.page - 1) * per_page
-                    end = start + per_page
-                    page_users = sorted_users[start:end]
-                    embed = discord.Embed(
-                        title=f"🏆 Top Players by Wins (Page {self.page}/{max_page})",
-                        description="",
-                        color=discord.Color(0x55C7F2)
-                    )
-                    for idx, (uid, data) in enumerate(page_users, start=start + 1):
-                        member = ctx.guild.get_member(int(uid))
-                        if not member:
-                            try:
-                                member = await ctx.guild.fetch_member(int(uid))
-                            except:
-                                member = None
-                        mention = member.mention if member else f"<@{uid}>"
-                        wins = data.get("wins", 0)
-                        marathon = data.get("marathon_wins", 0)
-                        extra = f" | Marathon Wins: **{marathon}**" if marathon > 0 else ""
-                        embed.description += f"**{idx}.** {mention}\n — **{wins}** wins{extra}\n\n"
-                    return embed
-
-                @ui.button(label="Previous", style=discord.ButtonStyle.blurple)
-                async def prev_button(self, interaction: discord.Interaction, button: ui.Button):
-                    if interaction.user != self.ctx.author:
-                        return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
-                    if self.page > 1:
-                        self.page -= 1
-                        self.prev_button.disabled = self.page == 1
-                        self.next_button.disabled = False
-                        embed = await self.update_embed()
-                        await interaction.response.edit_message(embed=embed, view=self)
-
-                @ui.button(label="Next", style=discord.ButtonStyle.blurple)
-                async def next_button(self, interaction: discord.Interaction, button: ui.Button):
-                    if interaction.user != self.ctx.author:
-                        return await interaction.response.send_message("This isn’t your session!", ephemeral=True)
-                    if self.page < max_page:
-                        self.page += 1
-                        self.next_button.disabled = self.page == max_page
-                        self.prev_button.disabled = False
-                        embed = await self.update_embed()
-                        await interaction.response.edit_message(embed=embed, view=self)
-
-            view = StatsLeaderboardView(ctx)
-            embed = await view.update_embed()
-            await ctx.send(embed=embed, view=view)
-
-        else:
-            uid = str(player.id)
-            data = await self.get_user_stats(uid)
-            if not data or (data["wins"] == 0 and not data["br_placements"] and not data["events"] and data["marathon_wins"] == 0):
-                await ctx.send(f"No stats found for {player.display_name}.")
-                return
-
-            placements = ", ".join(data["br_placements"]) if data["br_placements"] else "None"
-            events_list = data["events"] if data["events"] else []
-            marathon_wins = data["marathon_wins"]
-
-            max_events_display = 10
-            events_to_show = events_list[-max_events_display:][::-1]
-            display_events = "\n".join(f"• {e}" for e in events_to_show)
-            remaining = len(events_list) - max_events_display
-            if remaining > 0:
-                display_events += f"\n+{remaining} more..."
-
-            embed = discord.Embed(
-                title=f"📊 Stats for {player.display_name}",
-                color=discord.Color(0x55C7F2)
-            )
-            embed.add_field(name="Wins", value=str(data['wins']), inline=False)
-            embed.add_field(name="Battle Royal Placements", value=placements, inline=False)
-            embed.add_field(name="Events", value=display_events if display_events else "None", inline=False)
-            if marathon_wins > 0:
-                embed.add_field(name="Marathon Wins", value=str(marathon_wins), inline=False)
-
-            await ctx.send(embed=embed)
     
     @commands.command()
     @commands.has_permissions(administrator=True)
