@@ -6,6 +6,12 @@ import asyncpg
 from PIL import Image
 
 MILESTONES = {
+    "pristinebumling": {
+        "id": 7,
+        "name": "Pristine Bumling",
+        "description": "Die due to real life occurrences",
+        "color": 0xF36E41,
+    },
     "constantwanderer": {
         "id": 6,
         "name": "Constant Wanderer",
